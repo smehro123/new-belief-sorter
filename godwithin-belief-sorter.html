@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>God Within – Top Two Beliefs Picker</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --panel: #ffffff;
+      --panel-alt: #f9fafb;
+      --accent: #1d4ed8;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --shadow: 0 14px 32px rgba(15, 23, 42, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1100px;
+      background: var(--panel);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(1.4rem, 4vw, 1.8rem);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--panel-alt);
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .panel h2 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+
+    .panel p.description {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .zone-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #111827;
+    }
+
+    .zone {
+      min-height: 180px;
+      max-height: 360px;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    .zone.small {
+      min-height: 90px;
+      max-height: 140px;
+      justify-content: center;
+    }
+
+    .zone::-webkit-scrollbar { width: 6px; }
+    .zone::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      box-shadow: 0 4px 10px rgba(15,23,42,0.15);
+      cursor: grab;
+      user-select: none;
+    }
+
+    .card small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: #4b5563;
+    }
+
+    .card.dragging {
+      opacity: 0.88;
+      transform: scale(1.03);
+      box-shadow: 0 10px 24px rgba(15,23,42,0.3);
+    }
+
+    .targets {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .actions {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .summary-box {
+      margin-top: 12px;
+      background: #f9fafb;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .summary-box::-webkit-scrollbar { width: 6px; }
+    .summary-box::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    .highlight-box {
+      margin-top: 10px;
+      background: #eef2ff;
+      border-radius: 12px;
+      border: 1px solid #c7d2fe;
+      padding: 10px;
+      font-size: 0.85rem;
+      color: #1e3a8a;
+    }
+
+    .highlight-box span.label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>God Within – Top Two Beliefs</h1>
+    <p class="subtitle">
+      From the 8 beliefs below, drag the two that best match your current view into “Top Belief #1” and “Top Belief #2”.
+    </p>
+  </header>
+
+  <div class="layout">
+    <!-- LEFT: Deck -->
+    <section class="panel">
+      <h2>Belief Cards (1–8)</h2>
+      <p class="description">
+        These cards summarize different ways people understand “God within” or the Divine and inner life.
+      </p>
+      <div class="zone-label">Card Deck</div>
+      <div id="deck" class="zone"></div>
+    </section>
+
+    <!-- RIGHT: Top Two + Summary -->
+    <section class="panel">
+      <h2>My Top Two Beliefs</h2>
+      <p class="description">
+        Choose the two beliefs that feel most true for you <b>right now</b>. You can always drag a card back to the deck and choose again.
+      </p>
+
+      <div class="targets">
+        <div>
+          <div class="zone-label">Top Belief #1</div>
+          <div id="top1" class="zone small"></div>
+        </div>
+        <div>
+          <div class="zone-label">Top Belief #2</div>
+          <div id="top2" class="zone small"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="summarize-btn">Generate Reflection</button>
+        <button class="btn" id="reset-btn">Reset</button>
+      </div>
+
+      <div id="highlight" class="highlight-box">
+        <span class="label">Your selections will appear here.</span>
+        <span>Drag one card into each Top Belief box, then click “Generate Reflection”.</span>
+      </div>
+
+      <div id="summary" class="summary-box"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const beliefs = [
+    {
+      id: "1",
+      label: "1. Materialist",
+      desc: "Inner life is fully explained by brain and biology; no Divine within."
+    },
+    {
+      id: "2",
+      label: "2. Agnostic",
+      desc: "Whether there is a Divine or ‘God within’ is unknown or unknowable."
+    },
+    {
+      id: "3",
+      label: "3. Psychological / Symbolic",
+      desc: "‘God within’ is a symbol for inner potential, values, or psyche."
+    },
+    {
+      id: "4",
+      label: "4. Philosophical / Nondual",
+      desc: "Inner awareness feels connected to a larger, universal consciousness."
+    },
+    {
+      id: "5",
+      label: "5. Mystical Religious (Divine Spark)",
+      desc: "There is a sacred spark or Divine presence within every soul."
+    },
+    {
+      id: "6",
+      label: "6. Theistic",
+      desc: "An external God can touch, guide, or influence the human heart from within."
+    },
+    {
+      id: "7",
+      label: "7. Mystical Identity",
+      desc: "At the deepest level, the inner self is not just touched by the Divine, but is Divine."
+    },
+    {
+      id: "8",
+      label: "8. Evolutionary / Post-theistic",
+      desc: "Humanity is evolving toward higher or ‘divine-level’ consciousness; ‘God within’ points to this evolution."
+    }
+  ];
+
+  const deck = document.getElementById("deck");
+  const top1 = document.getElementById("top1");
+  const top2 = document.getElementById("top2");
+  const summaryEl = document.getElementById("summary");
+  const highlightEl = document.getElementById("highlight");
+  const summarizeBtn = document.getElementById("summarize-btn");
+  const resetBtn = document.getElementById("reset-btn");
+
+  let activeCard = null;
+  let originZone = null;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  function createCard(b) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.id = b.id;
+
+    const label = document.createElement("small");
+    label.textContent = b.label;
+    const text = document.createElement("div");
+    text.textContent = b.desc;
+
+    card.appendChild(label);
+    card.appendChild(text);
+    enableDrag(card);
+    return card;
+  }
+
+  function init() {
+    deck.innerHTML = "";
+    top1.innerHTML = "";
+    top2.innerHTML = "";
+    summaryEl.textContent = "";
+    highlightEl.innerHTML =
+      '<span class="label">Your selections will appear here.</span>' +
+      '<span>Drag one card into each Top Belief box, then click “Generate Reflection”.</span>';
+
+    beliefs.forEach(b => deck.appendChild(createCard(b)));
+  }
+
+  function enableDrag(card) {
+    card.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      activeCard = card;
+      originZone = card.parentElement;
+      const rect = card.getBoundingClientRect();
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+
+      card.classList.add("dragging");
+      card.style.position = "fixed";
+      card.style.zIndex = "1000";
+      moveCard(e.clientX, e.clientY);
+
+      document.addEventListener("pointermove", onPointerMove);
+      document.addEventListener("pointerup", onPointerUp, { once: true });
+    });
+  }
+
+  function moveCard(x, y) {
+    if (!activeCard) return;
+    activeCard.style.left = x - offsetX + "px";
+    activeCard.style.top = y - offsetY + "px";
+  }
+
+  function onPointerMove(e) {
+    if (!activeCard) return;
+    moveCard(e.clientX, e.clientY);
+  }
+
+  function getDropZone(x, y) {
+    const zones = [deck, top1, top2];
+    for (const zone of zones) {
+      const rect = zone.getBoundingClientRect();
+      if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+        return zone;
+      }
+    }
+    return null;
+  }
+
+  function onPointerUp(e) {
+    if (!activeCard) return;
+    const dropZone = getDropZone(e.clientX, e.clientY) || originZone;
+
+    // Enforce max one card per Top box
+    if (dropZone === top1) {
+      top1.innerHTML = "";
+      top1.appendChild(activeCard);
+    } else if (dropZone === top2) {
+      top2.innerHTML = "";
+      top2.appendChild(activeCard);
+    } else if (dropZone === deck) {
+      deck.appendChild(activeCard);
+    } else {
+      originZone.appendChild(activeCard);
+    }
+
+    activeCard.style.position = "";
+    activeCard.style.left = "";
+    activeCard.style.top = "";
+    activeCard.style.zIndex = "";
+    activeCard.classList.remove("dragging");
+
+    activeCard = null;
+    originZone = null;
+    document.removeEventListener("pointermove", onPointerMove);
+  }
+
+  function buildReflection(b1, b2) {
+    const lines = [];
+    lines.push("Your Top Two Beliefs About ‘God Within’ (today):");
+    lines.push("");
+
+    if (b1) {
+      lines.push("Top Belief #1:");
+      lines.push("  " + b1.label);
+      lines.push("  " + b1.desc);
+      lines.push("");
+    }
+
+    if (b2) {
+      lines.push("Top Belief #2:");
+      lines.push("  " + b2.label);
+      lines.push("  " + b2.desc);
+      lines.push("");
+    }
+
+    if (b1 && b2) {
+      lines.push("Reflection prompts you might consider:");
+      lines.push("  • How did you arrive at this combination of beliefs?");
+      lines.push("  • Have you ever strongly held one of the other positions on this spectrum?");
+      lines.push("  • How do these two beliefs shape the kind of spiritual practices or questions that feel natural to you?");
+    } else {
+      lines.push("Reflection prompt:");
+      lines.push("  • Choose two beliefs to see how they sit together in your inner landscape.");
+    }
+
+    return lines.join("\n");
+  }
+
+  summarizeBtn.addEventListener("click", () => {
+    const c1 = top1.querySelector(".card");
+    const c2 = top2.querySelector(".card");
+
+    if (!c1 || !c2) {
+      highlightEl.innerHTML =
+        '<span class="label">Please choose two beliefs.</span>' +
+        '<span>Drag one card into each Top Belief box, then click again.</span>';
+      summaryEl.textContent = "";
+      return;
+    }
+
+    const b1 = beliefs.find(b => b.id === c1.dataset.id);
+    const b2 = beliefs.find(b => b.id === c2.dataset.id);
+
+    highlightEl.innerHTML =
+      `<span class="label">You have chosen: ${b1.label} and ${b2.label}.</span>` +
+      `<span>These two positions together sketch your current stance on “God within”.</span>`;
+
+    summaryEl.textContent = buildReflection(b1, b2);
+  });
+
+  resetBtn.addEventListener("click", () => {
+    init();
+  });
+
+  init();
+</script>
+</body>
+</html>
